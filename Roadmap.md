@@ -35,4 +35,31 @@ Then we need a `Player` object. What are its responsibilities?
 
 Our code should be tested. I would suggest we use pytest for that. Tests would be located in a separate folder named `test`.
 
-It's sometimes tricky to test parts of the code where you need to simulate player inputs or to check for the proper output on the screen. This is where patching is a nice way to go. I will elaborate later on how we can do that.
+It's sometimes tricky to test parts of the code where you need to simulate player inputs or to check for the proper output on the screen. In pytest, there are two *fixtures* that allow you to *mock* the input and to intercept *stdout* for your test. The first one is called [monkeypatch](https://docs.pytest.org/en/latest/monkeypatch.html). It allows to temporarily replace a function with something else. In our case, it would be a function which just returns a pre-defined string for simulating player input. Here is a small example:
+
+```python
+def ask_name():
+    name = input("Enter your name: ")
+    return name.lower()
+
+def test_ask_name(monkeypatch):
+    monkeypatch.setitem(__builtins__, 'input', lambda x: "Dan")
+    output = ask_name()
+    assert output == "dan"
+```
+We replace `__builtins__.input` with a lambda function which takes one argument and returns the string `"Dan"`. When we call the `ask_name()` function, `input` will actually call the lambda function instead of the regular `input` function. We can then test for the function output. As soon as we leave the test, the `input` function is restored to its default behaviour.
+
+The second one is [capsys](https://docs.pytest.org/en/3.1.1/capture.html) which allows to capture both stdout and stderr. Here is an example:
+
+```python
+def display_name(name):
+    print("Glad to see you {}!".format(name.capitalize()))
+
+def test_display_name(capsys):
+    name = "daniel"
+    display_name(name)
+    out, err = capsys.readouterr()
+    assert out == "Glad to see you Daniel!\n"
+```
+
+When calling `capsys.readouterr()` we receive a tuple with the content of stdout and stderr captured up to this point. The capturing doesn't stop so you can call later on `capsys.readouterr()` to retrieve more text.
