@@ -90,3 +90,9 @@ def test_display_name(capsys):
 ```
 
 When calling `capsys.readouterr()` we receive a tuple with the content of stdout and stderr captured up to this point. The capturing doesn't stop so you can call later on `capsys.readouterr()` to retrieve more text.
+
+### Dependency injection
+
+Unit testing is all about testing one *unit* in isolation. Sometimes this proves to be difficult as the unit is entangled with other dependencies internally. To understand what I mean, imagine the test needed for our main game loop. The game loop is a function which only exits when the game is over. And in the meantime, it will call our controller to process the player input which will update the world (models) and ask the view to render the current game state. But we don't want to test all this at once! This is a unit test, and the unit is only about testing the loop and make sure it exits when the game over condition is met. The gaming loop could look something like this:
+
+To be continued...
