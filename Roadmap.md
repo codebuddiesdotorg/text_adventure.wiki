@@ -48,7 +48,19 @@ Then we need a `Player` object. What are its responsibilities?
 
 ## Unit tests
 
-Our code should be tested. I would suggest we use pytest for that. Tests would be located in a separate folder named `test`.
+Our code should be tested. I would suggest we use pytest for that. Tests would be located in a separate folder named `test`. For our tests to properly find our `text_adventure` package, there are a couple of things we can do:
+
+1. Add the package *manually* to `sys.path`, so Python can find it when we try to load it. This what I've chosen with the following code:
+```python
+# Insert `text_adventure` package to the sys.path so we don't need to
+# install the package for testing.
+import os
+import sys
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+```
+2. Install the text_adventure package in *development* mode. To install it, we would need to create a `setup.py` file at the root of our project. We would use the *setuptools* `setup` function to make the package *installable*. Then from the command-line we would install it by invoking `python -e setup.py install`. The `-e` means that python would only install an *egg* in the python site-packages folder which would simply point to our current folder. So any changes we are making to the text_adventure package would directly be visible to python. This is something we might do in the future, but not right now.
+
+### Tests with `input` and `print`
 
 It's sometimes tricky to test parts of the code where you need to simulate player inputs or to check for the proper output on the screen. In pytest, there are two *fixtures* that allow you to *mock* the input and to intercept *stdout* for your test. The first one is called [monkeypatch](https://docs.pytest.org/en/latest/monkeypatch.html). It allows to temporarily replace a function with something else. In our case, it would be a function which just returns a pre-defined string for simulating player input. Here is a small example:
 
