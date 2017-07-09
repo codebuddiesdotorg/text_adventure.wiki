@@ -16,20 +16,35 @@ As in most games, we will need some sort of infinite loop consisting of three st
 2. Update the world
 3. Render the game
 
-Player inputs are retrieved through the `input` function which is blocking. So we need to be careful with the order in which we executes these three steps. At the beginning of the game, it's obvious we need to decide on a starting location, display some information to the player like the location description and where he can go from here and then wait for his input.
+The structure will probably loosely follow the **MVC** (Model-View-Controller) pattern. Here is the gist of it:
 
-We could temporarily create a command which would exit the game. This would prove useful during the development.
+#### Model
+The *Model* will only be concerned with the data and logic of the game itself. It knows nothing about player input, rendering or anything like this. It basically lives in isolation and is manipulated by the two other components. It will know what the player location is, what the player inventory is, etc.
+
+#### View
+The *View* knows how to render the *Model*. As it's a console based application, it will render with `print` statements. It will not know *what* it needs to render. It just knows *how* to render whatever it is told to render. As such the view will need to be aware of the *model* in order to get the information it needs for the rendering. As a quick example, the view might have a method `show_location()` in which it will ask the model for the current location description and prints it to the screen. But it can also have methods like `show_inventory()` or `show_item()` which would respectively print the player inventory and an item description. The view is manipulated by the *controller*.
+
+#### Controller
+The controller is the part which knows about all the other parts. It's the glue between them. The controller will process player inputs and manipulate the *model* according to what the player wants to do. If the player wants to change location, the controller will tell the model to change location. Then the controller will tell the *view* to render the new location. So it's the controller who manipulates both the model and the view.
+
+We will create a command which will exit the game. This will prove useful during development. This is also the only way at the moment we are going to exit our infinite loop. 
+
 
 ### Objects relationship
-What objects would we need? It seems we need a `Location` object. What are its responsibilities?
+What objects would we need? We need one or more *models*, a *view* and a *controller*. I say one or more models because we don't cram all our data in a single object. We can split it according to their different responsibilities. What sort of models do we need? It seems we need a `Location` object. What are its responsibilities?
 
 - Hold a description of itself
-- Hold a sequence of other `Location` the player can visit from here
+- Hold a sequence of other `Location` names the player can visit from here
+
+Then we need to keep track of all the different `Location`s. That's the responsibility of the `World` object:
+
+- Hold a reference to all the `Location`s.
+- Retrieve the correct `Location` based on a unique identifier (the location's name).
 
 Then we need a `Player` object. What are its responsibilities? 
 
-- At the moment it only needs to know where it is located. 
-- It needs to be able to move to another location provided it can get there from where it stands.
+- At the moment it only needs to know where it is located 
+- It needs to be able to move to another location provided it can get there from where it stands. This means he will need to hold a reference to the `World`. It will ask it for the new `Location`s when he wants to move and will update its current location.
 
 ## Unit tests
 
